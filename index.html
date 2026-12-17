@@ -234,7 +234,7 @@ form{box-shadow:0 40px 80px -40px #000,0 0 0 1px #ffffff14}
 .contact h2{font-size:clamp(32px,4vw,44px)}
 @media(max-width:640px){section{padding-top:72px}.contact{padding:28px}}
 
-@media(max-width:640px){.lb{position:fixed;left:8px;right:8px;top:auto;bottom:calc(var(--kb,0px) + 8px);margin:0;max-height:calc(var(--vvh,100vh)*.46);border-radius:18px;z-index:40;box-shadow:0 -12px 50px #0009}
+@media(max-width:640px){.lb{position:absolute;left:0;right:0;top:calc(100% + 6px);bottom:auto;margin:0;max-height:min(42vh,300px);border-radius:14px;z-index:40;box-shadow:0 12px 36px #0009}
 body:has(.lb:not([hidden]))::after{content:"";position:fixed;inset:0;background:#0007;z-index:39;pointer-events:none}
 .lb li{min-height:48px;font-size:16px}}
 
@@ -703,7 +703,8 @@ const F=[
 {s:0,t:"combo",name:"country",label:"Country",req:1,opts:()=>COUNTRIES,ph:"Search country or code",hint:"Search by name or code",msg:"Please select your country.",onSet:i=>{S.dial=i;delete S.state;delete S.city;delete S.cityCustom}},
 {s:0,t:"phone",name:"mobile",label:"WhatsApp / mobile number",req:1},
 {s:0,t:"text",name:"email",label:"Email address",req:1,type:"email",ac:"email",max:100,chk:v=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)?"":"Enter a valid email address."},
-{s:0,t:"combo",name:"state",label:"State / Union Territory",req:1,show:isIN,opts:()=>STATES,ph:"Search state or UT",msg:"Please select your state or Union Territory.",onSet:()=>{delete S.city;delete S.cityCustom},loading:()=>!LOC&&!LOCERR},
+{s:0,t:"combo",name:"state",label:"State / Union Territory",req:1,show:isIN,opts:()=>STATES,ph:"Search state or UT",msg:"Please select your state or Union Territory.",custom:"Enter a state or Union Territory manually",onSet:()=>{delete S.city;delete S.cityCustom;delete S.stateCustom},loading:()=>!LOC&&!LOCERR},
+{s:0,t:"text",name:"stateCustom",label:"Your state / Union Territory",req:1,max:80,show:()=>isIN()&&S.state==="__custom"},
 {s:0,t:"combo",name:"city",label:"City / town",req:1,show:()=>isIN(),opts:()=>cityOpts(S.state),ph:"Search city or town",msg:"Please select a city or add your city manually.",custom:"Can’t find your city? Add it manually.",empty:()=>!S.state?"Select a state first.":LOCERR?"City list could not load. Add your city manually.":"",dis:()=>!S.state},
 {s:0,t:"text",name:"cityCustom",label:"Your city / town",req:1,max:80,show:()=>isIN()&&S.city==="__custom"},
 {s:0,t:"text",name:"cityText",label:"City / region",req:1,max:80,show:()=>!isIN()},
@@ -734,7 +735,7 @@ else if(!o.length&&f.empty&&f.empty())lb.append(E("li",{class:"m"},f.empty()));
 else if(!res.length)lb.append(E("li",{class:"m"},"No matching results found."));
 else if(!q&&f.hint&&!sel().length)lb.append(E("li",{class:"m"},f.hint));
 res.forEach((o,i)=>lb.append(E("li",{role:"option",id:lid+i,"aria-selected":sel().includes(o.id)?"true":"false",class:i===act?"a":"",onmousedown:e=>e.preventDefault(),onclick:()=>pick(o.id)},E("span",{},o.name),o.dial?E("small",{},o.dial):o.meta?E("small",{},o.meta):null)));
-if(f.custom&&S.state)lb.append(E("li",{class:"add",role:"option",id:lid+"c","aria-selected":S[f.name]==="__custom"?"true":"false",onmousedown:e=>e.preventDefault(),onclick:()=>pick("__custom")},f.custom));
+if(f.custom&&(f.name==="state"||S.state))lb.append(E("li",{class:"add",role:"option",id:lid+"c","aria-selected":S[f.name]==="__custom"?"true":"false",onmousedown:e=>e.preventDefault(),onclick:()=>pick("__custom")},f.custom));
 inp.setAttribute("aria-activedescendant",act>=0&&res[act]?lid+act:"");live.textContent=res.length+" results available"}
 function show(){if(inp.disabled)return;open=true;lb.hidden=false;inp.setAttribute("aria-expanded","true");render();if(innerWidth<700)setTimeout(()=>ctl.scrollIntoView({block:"center",behavior:"smooth"}),50)}
 function hide(){open=false;lb.hidden=true;act=-1;inp.setAttribute("aria-expanded","false");q="";paint()}
@@ -834,7 +835,7 @@ function go(n,init){step=0;summary([]);$("#msg").textContent="";refresh();if(!in
 const L=(n)=>F.find(x=>x.name===n);const V=n=>{const f=L(n);return f&&!vis(f)?"":S[n]??""};
 const text=n=>V(n)||"";
 function payload(){const c=S.country,cn=COUNTRIES.find(x=>x.id===c),st=STATES.find(x=>x.id===S.state),custom=!isIN()||S.city==="__custom";
-return{applicationId:appId,personalDetails:{fullName:S.fullName,country:{code:c,name:cn.name},countryCallingCode:(COUNTRIES.find(x=>x.id===S.dial)||cn).dial,mobile:S.mobile,email:S.email,state:isIN()&&st?{id:st.id,name:st.name,type:st.type}:null,city:{id:custom?null:S.city,name:custom?(isIN()?S.cityCustom:S.cityText):S.city.split(":")[1],isCustom:custom}},
+return{applicationId:appId,personalDetails:{fullName:S.fullName,country:{code:c,name:cn.name},countryCallingCode:(COUNTRIES.find(x=>x.id===S.dial)||cn).dial,mobile:S.mobile,email:S.email,state:isIN()?(st?{id:st.id,name:st.name,type:st.type}:S.state==="__custom"?{id:null,name:S.stateCustom,type:"custom"}:null):null,city:{id:custom?null:S.city,name:custom?(isIN()?S.cityCustom:S.cityText):S.city.split(":")[1],isCustom:custom}},
 
 additionalDetails:{howHeard:nameOf(HH,S.howHeard),howHeardOther:S.howHeard==="other"?S.howHeardOther:null,consent:true,interview:S.interviewDate?{date:S.interviewDate,time:S.interviewTime||null,timezone:"Asia/Kolkata",format:S.interviewType||null}:null},
 metadata:{source:(new URLSearchParams(location.search).get("src")||"direct").replace(/[^\w-]/g,"").slice(0,40)||"direct",submittedAt:new Date().toISOString(),formVersion:FV},website:$("#hp").value}}
