@@ -438,6 +438,8 @@ main>section:nth-of-type(odd):before{content:"";position:absolute;inset:0 -4%;ba
 #f{background:transparent;color-scheme:dark;color:#f1ebe6}
 #f label,#f legend{color:#f1ebe6}
 #f input,#f select,#f textarea{background:#17120f;color:#f5efe9;border-color:#ffffff24}
+#f input[type=date]{color-scheme:light;background:#fff;color:#17120f;min-width:0;appearance:auto;-webkit-appearance:auto}
+#f input[type=date]::-webkit-calendar-picker-indicator{opacity:1;cursor:pointer}
 #f input::placeholder{color:#8a817a}
 #f input:focus,#f select:focus,#f textarea:focus{outline:2px solid #e7704c;outline-offset:0;border-color:#e7704c}
 #f .help,#f .mut,#f .fh{color:#a59c95}
@@ -507,6 +509,8 @@ nav .l.on{color:#f2b38f;background-size:100% 1px}
 /* ---- audit fixes ---- */
 #f .ctl,#f .cb{background:#17120f;border:1.5px solid #ffffff24;border-radius:12px}
 #f .ctl input,#f .cb input,#f .cb select{background:transparent;border:0;margin:0;box-shadow:none}
+#f input[type=date]:focus{background:#fff;color:#17120f}
+@media(max-width:640px){#f input[type=date]{font-size:16px;min-height:52px;padding:12px;line-height:1.3}#f input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}#f{scroll-margin-top:calc(64px + env(safe-area-inset-top))}}
 #f .ctl.bad,#f .cb.bad{border-color:#ff8a7a}
 #f .ctl:focus-within,#f .cb:focus-within{outline:2px solid #e7704c;outline-offset:0;border-color:#e7704c}
 .fh{flex-wrap:wrap;gap:8px}
@@ -901,7 +905,7 @@ go(0,true);
 })();
 
 {let s0=0;track("view");document.addEventListener("focusin",e=>{if(!s0&&e.target.closest&&e.target.closest("#f")){s0=1;track("form_start")}});
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('a[href="#f"]'))track("apply_click")});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href="#f"]');if(!a)return;track("apply_click");e.preventDefault();const f=document.getElementById("f"),nav=document.querySelector("nav[aria-label=\"Main\"]");if(!f)return;history.replaceState(null,"","#f");const y=f.getBoundingClientRect().top+scrollY-(nav?nav.getBoundingClientRect().height:0)-12;scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
 const vv=window.visualViewport;if(vv){const u=()=>{const r=document.documentElement.style;r.setProperty("--kb",Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px");r.setProperty("--vvh",vv.height+"px")};vv.addEventListener("resize",u);vv.addEventListener("scroll",u);u()}}
 
 {const pg=document.getElementById("pg"),on=()=>{const m=document.documentElement.scrollHeight-innerHeight;pg.style.setProperty("--p",m>0?Math.min(1,scrollY/m):0)};addEventListener("scroll",on,{passive:true});on();
